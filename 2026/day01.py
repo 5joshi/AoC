@@ -11,7 +11,7 @@ def solve1(d):
 def solve2(d):
     nums = Counter(ints(d))
     
-    return product(map(fst, nums.most_common()[-1:-4:-1]))
+    return product(map(fst, nums.most_common()[-3:]))
 
 s = """
 57
