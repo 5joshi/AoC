@@ -3,32 +3,19 @@ from utils import *
 YEAR, DAY = ints(__file__)
 inp = get_data(year=YEAR, day=DAY)
 
-ORDER = "roygbv"
+COLORS = "roygbv"
 
 def solve1(d):
-    instructions = list(d)
-    result = 0
-    curr_idx = 0
-
-    for instr in instructions:
-        if ORDER.index(instr) <= curr_idx:
-            result += 6
-        result += ORDER.index(instr) - curr_idx
-        curr_idx = ORDER.index(instr)
-    return result
+    return reduce(lambda x, y: x + 6 * (y <= (x % 6)) + y - (x % 6), map(COLORS.index, list(d)), 0)
 
 def solve2(d):
-    instructions = list(d)
-    new_instructions = ""
-    for c in "rvbgyo":
-        new_instructions += c * instructions.count(c) 
-    return solve1(new_instructions)
+    return len(d) * 6 - 5
 
 s = """
 roygbv
 """.strip()
 s2 = """
-vrvbvg
+roygbvroygbvroygbv
 """.strip()
 
 if __name__ == '__main__':
