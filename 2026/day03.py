@@ -3,61 +3,30 @@ from utils import *
 YEAR, DAY = ints(__file__)
 inp = get_data(year=YEAR, day=DAY)
 
-def solve1(d):
-    grid = s_to_grid(d)
+def solve1(d, p1=True):
+    points = sorted(s_to_grid(d).findall("#"))
+    S = {*points}
     result = 0
-    
-    for r in range(grid.nrows):
-        for c in range(grid.ncols):
-            areas = min(grid.nrows - r - 1, grid.ncols - c - 1)
-            if areas <= 0: continue
-            for area in range(1, areas+1):
-                
-                if grid[(r, c)] == grid[(r + area, c)] == grid[(r + area, c+area)] == grid[(r, c+area)] == "#":
-                    print(r, c, area)
-                    result +=1
-    
+
+    for i, (r1, c1) in enumerate(points):
+        for r2, c2 in points[i+1:]:
+            dr, dc = r2 - r1, c2 - c1
+            if dc <= 0 or (p1 and dr > 0): continue
+            result += (r1 + dc, c1 - dr) in S and (r2 + dc, c2 - dr) in S
+
     return result
 
 def solve2(d):
-    grid = s_to_grid(d)
-    result = 0
-    
-    for r in range(grid.nrows):
-        for c in range(grid.ncols):
-            areas = min(grid.nrows - r - 1, grid.ncols - c - 1)
-            if areas <= 0: continue
-            for area in range(1, areas+1):
-                square = [(r, c), (r, c + area), (r + area, c), (r+area, c+area)]
-                if area >= 2:
-                    for rows in range(1, area):
-                        diagonal = [(r, c+rows), (r + rows, c + area), (r + area - rows, c), (r+area , c - rows +area)]
-                        try:
-                            if all(map(lambda x: grid[x] == "#", diagonal)):
-                                print(r, c, area)
-                                result +=1
-                        except:
-                            pass
-
-                if all(map(lambda x: grid[x] == "#", square)):
-                    print(r, c, area)
-                    result +=1
-                
-    
-    return result
+    return solve1(d, p1=False)
 
 
 
 s = """
-#######
-#######
-#######
-#######
-#######
-#######
-#######
-
-
+#.###
+.##.#
+##.##
+.#.#.
+.##.#
 """.strip()
 s2 = """
 
