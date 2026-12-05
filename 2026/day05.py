@@ -5,53 +5,27 @@ inp = get_data(year=YEAR, day=DAY)
 
 def step(curr, op):
     if m := re.fullmatch(r"\[(\d+)\]", op):       
-        curr = int(str(curr) + m[1])
-    elif m := re.fullmatch(r"\[\*(\d+)\]", op):   
-        curr *= int(m[1])
-    elif m := re.fullmatch(r"\[/(\d+)\]", op):     
-        curr //= int(m[1])
-    elif m := re.fullmatch(r"\[(\d)->(\d)\]", op): 
-        curr = int(str(curr).replace(m[1], m[2]))
-    elif op == "[oct]":
-        curr = int(f"{curr:o}")
-    elif op == "[bksp]":
-        curr //= 10
-    return curr
+        return int(str(curr) + m[1])
+    if m := re.fullmatch(r"\[\*(\d+)\]", op):   
+        return curr * int(m[1])
+    if m := re.fullmatch(r"\[/(\d+)\]", op):     
+        return curr // int(m[1])
+    if m := re.fullmatch(r"\[(\d+)->(\d+)\]", op): 
+        return int(str(curr).replace(m[1], m[2]))
+    if op == "[oct]":
+        return int(f"{curr:o}")
+    if op == "[bksp]":
+        return curr // 10
+
+def possible(d):
+    expand = lambda curr: [n for op in d.split() if (n := step(curr, op)) <= 9999]
+    return bfs(0, expand)[0]
 
 def solve1(d):
-    ops = d.split()
-    result = set()
-
-    for n in range(4):
-        for curr_ops in it.product(ops, repeat=n):
-            curr = 0
-            for op in curr_ops:
-                if m := re.fullmatch(r"\[(\d+)\]", op):       
-                    curr = int(str(curr) + m[1])
-                elif m := re.fullmatch(r"\[\*(\d+)\]", op):   
-                    curr *= int(m[1])
-                elif m := re.fullmatch(r"\[/(\d+)\]", op):     
-                    curr //= int(m[1])
-                elif m := re.fullmatch(r"\[(\d)->(\d)\]", op): 
-                    curr = int(str(curr).replace(m[1], m[2]))
-                elif op == "[oct]":
-                    curr = int(f"{curr:o}")
-                elif op == "[bksp]":
-                    curr //= 10
-            result |= {curr}
-            print(result)
-
-    
-    return sum(result)
+    return sum(k for k, v in possible(d).items() if v <= 3)
 
 def solve2(d):
-    ops = d.split()
-
-    expand = lambda curr: [n for op in ops if (n := step(curr, op)) <= 9999]
-    dists, _ = bfs(0, expand)
-
-    
-    return sum(dists)
+    return sum(possible(d))
 
 
 s = """
