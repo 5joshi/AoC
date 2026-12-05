@@ -4,7 +4,7 @@ from time import perf_counter
 from utils import avg
 import sys
 
-CURR_DAY = 4
+CURR_DAY = 5
 
 if __name__ == '__main__':
     solutions = []
