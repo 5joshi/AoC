@@ -5,24 +5,67 @@ inp = get_data(year=YEAR, day=DAY)
 
 def solve1(d):
     lines = d.splitlines()
+    conns = defaultdict(set)
     result = 0
     
     for line in lines:
-        line = line.split()
+        line = positive_ints(line)
+        for num in line[1:]:
+            conns[line[0]].add(num)
+            conns[num].add(line[0])
+
+    expand = lambda start: conns[start]
+
+    min_dist = math.inf
+    best_node = None
+    for k in conns:
+        dists, _ = bfs(k, expand)
+        if (m := max(dists.values())) < min_dist:
+            min_dist = m
+            best_node = k
     
-    return result
+    return best_node
 
 def solve2(d):
     lines = d.splitlines()
+    conns = defaultdict(set)
     result = 0
-        
-    for line in lines:
-        line = line.split()
     
-    return result
+    for line in lines:
+        line = positive_ints(line)
+        for num in line[1:]:
+            conns[line[0]].add(num)
+            conns[num].add(line[0])
 
+    expand = lambda start: conns[start]
+    corners = [n for n in conns if len(conns[n]) == 2]
+    d0, _ = bfs(corners[0], expand)
+    size = max(d0.values()) // 2 + 1
+    d1, _ = bfs(next(k for k in corners if d0[k] == size - 1), expand)
+    coords = {n: ((d0[n] + d1[n] - size + 1) // 2, (d0[n] - d1[n] + size - 1) // 2) for n in conns}
+
+
+    def check(coords):
+        shift = tsub((47, 30), coords[1])
+        coords = {n: tadd(coords[n], shift) for n in coords}
+        if coords[2] == (29, 59) and coords[3] == (56, 35):
+            return coords[2026]
+        return None
+
+    for rm, cm in it.product([1, -1], repeat=2):
+        if (result := check({n: (r * rm, c * cm) for n, (r, c) in coords.items()})) is not None:
+            return result
+        if (result := check({n: (c * rm, r * cm) for n, (r, c) in coords.items()})) is not None:
+            return result
 
 s = """
+7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3
 
 """.strip()
 s2 = """
