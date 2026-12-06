@@ -3,60 +3,36 @@ from utils import *
 YEAR, DAY = ints(__file__)
 inp = get_data(year=YEAR, day=DAY)
 
+def parse(d):
+    lines = lmap(positive_ints, d.splitlines())
+    conns = defaultdict(set)  
+    for n0, *nums in lines:
+        conns[n0] |= {*nums}
+        for num in nums:
+            conns[num] |= {n0}
+
+    return conns
+
 def solve1(d):
-    lines = d.splitlines()
-    conns = defaultdict(set)
-    result = 0
-    
-    for line in lines:
-        line = positive_ints(line)
-        for num in line[1:]:
-            conns[line[0]].add(num)
-            conns[num].add(line[0])
-
-    expand = lambda start: conns[start]
-
-    min_dist = math.inf
-    best_node = None
-    for k in conns:
-        dists, _ = bfs(k, expand)
-        if (m := max(dists.values())) < min_dist:
-            min_dist = m
-            best_node = k
-    
-    return best_node
-
-def solve2(d):
-    lines = d.splitlines()
-    conns = defaultdict(set)
-    result = 0
-    
-    for line in lines:
-        line = positive_ints(line)
-        for num in line[1:]:
-            conns[line[0]].add(num)
-            conns[num].add(line[0])
-
-    expand = lambda start: conns[start]
+    conns = parse(d)
     corners = [n for n in conns if len(conns[n]) == 2]
-    d0, _ = bfs(corners[0], expand)
+    d0, d1, d2 = [bfs(corners[i], lambda c: conns[c])[0].items() for i in range(3)]
+    return (d0 & d1 & d2).pop()[0]
+
+def solve2(d, anchors={1: (47, 30), 2: (29, 59), 3: (56, 35)}, target=2026):
+    conns = parse(d)
+    corners = [n for n in conns if len(conns[n]) == 2]
+    d0, _ = bfs(corners[0], lambda c: conns[c])
     size = max(d0.values()) // 2 + 1
-    d1, _ = bfs(next(k for k in corners if d0[k] == size - 1), expand)
+    d1, _ = bfs(next(c for c in corners if d0[c] == size - 1), lambda c: conns[c])
     coords = {n: ((d0[n] + d1[n] - size + 1) // 2, (d0[n] - d1[n] + size - 1) // 2) for n in conns}
 
-
-    def check(coords):
-        shift = tsub((47, 30), coords[1])
-        coords = {n: tadd(coords[n], shift) for n in coords}
-        if coords[2] == (29, 59) and coords[3] == (56, 35):
-            return coords[2026]
-        return None
-
-    for rm, cm in it.product([1, -1], repeat=2):
-        if (result := check({n: (r * rm, c * cm) for n, (r, c) in coords.items()})) is not None:
-            return result
-        if (result := check({n: (c * rm, r * cm) for n, (r, c) in coords.items()})) is not None:
-            return result
+    for mr, mc, swap in it.product([1, -1], [1, -1], [True, False]):
+        rotate = lambda r, c: (mr * r, mc * c) if not swap else (mr * c, mc * r)
+        shift = tsub(anchors[1], rotate(*coords[1]))
+        transform = lambda n: tadd(rotate(*coords[n]), shift)
+        if all(transform(n) == c for n, c in anchors.items()):
+            return ",".join(map(str, transform(target)))
 
 s = """
 7-8
@@ -81,7 +57,7 @@ if __name__ == '__main__':
     if r1: print("Actual Solution:", sol1 := solve1(inp))
 
     if e2 or ex2 or r2: print("PART 2")
-    if e2 and s != "": print("Example Solution:", solve2(s))
+    if e2 and s != "": print("Example Solution:", solve2(s, {1: (11, 20), 2: (10, 22), 3: (12, 20)}, 7))
     if ex2: print("Example 2 Solution:", solve2(s2))
     if r2: print("Actual Solution:", sol2 := solve2(inp))
     
