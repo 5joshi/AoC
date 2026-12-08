@@ -3,17 +3,6 @@ from utils import *
 YEAR, DAY = ints(__file__)
 inp = get_data(year=YEAR, day=DAY)
 
-def solve1(d):
-    _, seed, _, _, start, _, _, length = words_and_ints(d)
-    curr = 1
-    while len(seed) < (start + length):
-        seed += seed[curr-1:(curr*2)-1][::-1]
-        curr += 1
-
-        print(seed)
-    
-    return seed[start-1:start+length-1]
-
 def letter(seed, pos):
     while pos >= len(seed):
         idx = pos - len(seed)
@@ -22,10 +11,13 @@ def letter(seed, pos):
         pos = 2 * n - 2 - offset
     return seed[pos]
 
+def solve1(d):
+    _, seed, _, _, start, _, _, length = words_and_ints(d)
+    return "".join(letter(seed, p) for p in range(start - 1, start - 1 + length))
+
 def solve2(d):
     _, seed, _, _, start, _, _, length = words_and_ints(d)
-    start += 100000000000000
-    return "".join(letter(seed, p) for p in range(start - 1, start - 1 + length))
+    return "".join(letter(seed, p + 100000000000000) for p in range(start - 1, start - 1 + length))
 
 
 s = """
