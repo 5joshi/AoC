@@ -3,57 +3,32 @@ from utils import *
 YEAR, DAY = ints(__file__)
 inp = get_data(year=YEAR, day=DAY)
 
-def look(region, robot): 
-    neighbors = lambda x: [(1, n) for n in region.get_neighbors(x, GRID_DELTA) if region[n] != "#"]
-    return a_star(robot, expand=neighbors, to_func=lambda c: region[c] == 'S')[0]
+def neighbors(region, c):
+    return [nc for nc in region.get_neighbors(c, GRID_DELTA) if region[nc] != "#"]
+
+def steps(region, robot): 
+    expand = lambda c: [(1, nc) for nc in neighbors(region, c)]
+    return a_star(robot, expand=expand, to_func=lambda c: region[c] == 'S')[0]
 
 def solve1(d):
-    regions = lmap(lambda r: s_to_grid(r),d.split("\n\n"))
-    print(regions[0])
-    result = 1
-    
-    for i, region in enumerate(regions):
-        result *= sum(look(region, robot) for robot in region.findall('@'))
-    
-    return result
+    return product(sum(steps(region, robot) for robot in region.findall('@')) for region in lmap(s_to_grid, d.split("\n\n")))
+
+def broadcast_steps(region):
+    s_dists = {}
+    for s in region.findall("S"):
+        s_dists |= bfs(s, expand=lambda c: neighbors(region, c))[0].items()
+
+    def move(robots, dir):
+        return tuple(nc if (nc := tadd(r, dir)) in region and region[nc] != "#" else r for r in robots)
+
+    expand = lambda rs: [(1, move(rs, dir)) for dir in GRID_DELTA]
+    heuristic = lambda rs: max(s_dists[r] for r in rs)
+    to_func = lambda rs: all(region[r] == "S" for r in rs)
+    return a_star(tuple(region.findall("@")), expand=expand, heuristic=heuristic, to_func=to_func)[0]
 
 def solve2(d):
-    regions = lmap(lambda r: s_to_grid(r),d.split("\n\n"))
-    print(regions[0])
-    result = 1
-    
-    for i, region in enumerate(regions):
-        robots = tuple(region.findall("@"))
-        def neighbors(curr):
-            moves = []
-            # for j, robot in enumerate(curr):
-            #     for nc in region.get_neighbors(robot, GRID_DELTA):
-            #         if region[nc] != "#":
-            #             tmp = [*curr]
-            #             tmp[j] = nc
-            #             moves.append(tmp)
-            for dir in GRID_DELTA:
-                tmp = [*curr]
-                for j, robot in enumerate(curr):
-                    if (nc := tadd(robot, dir)) in region and region[nc] != "#":
-                        tmp[j] = nc
-                moves.append(tmp)
-            return [(1, tuple(elem)) for elem in moves]
+    return product(broadcast_steps(region) for region in lmap(s_to_grid, d.split("\n\n")))
 
-
-        to_shelter = {}
-        for shelter in region.findall("S"):
-            dists, _ = bfs(shelter, expand=lambda c: [n for n in region.get_neighbors(c, GRID_DELTA) if region[n] != "#"])
-            for c, dist in dists.items(): to_shelter[c] = min(dist, to_shelter.get(c, dist))
-
-        def heuristic(robots):
-            return max(to_shelter[robot] for robot in robots)
-        
-        dist, path = a_star(robots, expand=neighbors, to_func=lambda c: all(region[elem] == "S" for elem in c), heuristic=heuristic)
-        # print(dist, path)
-        result *= dist
-    
-    return result
 
 
 s = """
